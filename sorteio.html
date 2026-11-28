@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sorteio do Mata-Mata · Supercopa AFC 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#0d1a4a; --ink:#0d1a4a; --ink2:#3b4a78; --mut:#8592b8; --blue:#2f5bff; --blue2:#5b8cff; --gold:#fabf35;
+    --bg:#eef2ff; --card:#ffffff; --line:rgba(30,60,160,.12);
+    --grad:linear-gradient(120deg,#5b8cff 0%,#3d6bff 45%,#2340e8 100%);
+    --shadow:0 30px 60px -24px rgba(40,80,220,.28),0 8px 24px -12px rgba(13,26,74,.1);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{font-family:Inter,"Segoe UI",Arial,sans-serif;color:var(--ink);background:radial-gradient(1200px 600px at 10% -10%,#dfe7ff,transparent),radial-gradient(900px 500px at 110% 110%,#dde4ff,transparent),var(--bg);min-height:100vh;padding:clamp(14px,2.2vw,36px)}
+  header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:clamp(14px,2vw,28px)}
+  header img{height:clamp(44px,5vw,72px)}
+  header .t{flex:1;min-width:220px}
+  header h1{margin:0;font-size:clamp(22px,3.2vw,52px);font-weight:900;letter-spacing:-.02em;line-height:1}
+  header p{margin:6px 0 0;color:var(--ink2);font-size:clamp(12px,1.1vw,18px);font-weight:600}
+  .acts{display:flex;gap:8px;flex-wrap:wrap}
+  button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:10px 16px;font-weight:800;background:#fff;color:var(--ink);box-shadow:0 2px 8px rgba(13,26,74,.08)}
+  button.pri{background:var(--grad);color:#fff;box-shadow:0 12px 24px -10px rgba(47,91,255,.6)}
+  button:disabled{opacity:.45;cursor:default}
+  label.tg{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px;background:#fff;border-radius:12px;padding:8px 12px;box-shadow:0 2px 8px rgba(13,26,74,.08);cursor:pointer}
+  .aviso{background:#fff7e0;border:1px solid #f5d27a;color:#6b4d00;border-radius:12px;padding:10px 14px;font-weight:600;margin-bottom:16px;font-size:clamp(12px,1vw,16px)}
+  .grid{display:grid;grid-template-columns:1fr 1.5fr 1fr;gap:clamp(12px,1.8vw,28px);align-items:start}
+  @media (max-width:900px){.grid{grid-template-columns:1fr 1fr}.palco{grid-column:1/-1;order:-1}}
+  @media (max-width:520px){.grid{grid-template-columns:1fr}}
+  .pote{background:var(--card);border-radius:22px;padding:clamp(12px,1.4vw,22px);box-shadow:var(--shadow)}
+  .pote h2{margin:0 0 4px;font-size:clamp(14px,1.4vw,22px);font-weight:900;text-transform:uppercase;letter-spacing:.06em}
+  .pote h2 span{display:inline-block;background:var(--grad);color:#fff;border-radius:8px;padding:2px 10px;margin-right:6px}
+  .pote.p2 h2 span{background:var(--navy)}
+  .pote small{color:var(--mut);font-weight:600;font-size:clamp(11px,.9vw,14px)}
+  .lista{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+  .time{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:14px;background:#f4f6ff;transition:.35s}
+  .time img{width:clamp(30px,2.8vw,46px);height:clamp(30px,2.8vw,46px);object-fit:contain;flex:none}
+  .time b{font-size:clamp(13px,1.2vw,20px);line-height:1.1;flex:1;min-width:0}
+  .time i{font-style:normal;font-size:clamp(10px,.8vw,13px);font-weight:800;color:var(--blue);background:#e3e9ff;border-radius:6px;padding:2px 6px;white-space:nowrap}
+  .time.saiu{opacity:.28;filter:grayscale(1);transform:scale(.97)}
+  .time.foco{background:var(--grad);color:#fff;transform:scale(1.03)}
+  .time.foco i{background:rgba(255,255,255,.25);color:#fff}
+  .palco{background:var(--navy);color:#fff;border-radius:26px;padding:clamp(16px,2vw,32px);box-shadow:var(--shadow);min-height:100%}
+  .roleta{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:clamp(8px,1.2vw,18px);min-height:clamp(150px,16vw,260px)}
+  .slot{background:rgba(255,255,255,.07);border:2px dashed rgba(255,255,255,.18);border-radius:20px;min-height:clamp(130px,14vw,230px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:10px;gap:8px;transition:.3s}
+  .slot.ok{border:2px solid var(--gold);background:rgba(250,191,53,.1)}
+  .slot.gira{border-color:var(--blue2)}
+  .slot img{width:clamp(56px,6vw,110px);height:clamp(56px,6vw,110px);object-fit:contain}
+  .slot b{font-size:clamp(15px,1.7vw,28px);font-weight:900;line-height:1.05}
+  .slot i{font-style:normal;color:#b9c6f5;font-weight:700;font-size:clamp(10px,.85vw,14px)}
+  .slot .q{font-size:clamp(40px,5vw,80px);font-weight:900;opacity:.2}
+  .x{font-size:clamp(24px,3vw,50px);font-weight:900;color:var(--gold)}
+  .bt{display:flex;justify-content:center;margin:clamp(14px,1.6vw,24px) 0}
+  .bt button{font-size:clamp(15px,1.4vw,22px);padding:14px 28px}
+  .conf h3{margin:0 0 10px;font-size:clamp(12px,1vw,16px);text-transform:uppercase;letter-spacing:.12em;color:#b9c6f5}
+  .conf ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+  .conf li{display:grid;grid-template-columns:auto 1fr auto 1fr;align-items:center;gap:10px;background:rgba(255,255,255,.08);border-radius:14px;padding:10px 12px;animation:entra .5s ease}
+  .conf li .n{font-weight:900;color:var(--navy);background:var(--gold);border-radius:8px;padding:3px 8px;font-size:clamp(11px,.9vw,14px)}
+  .conf li .e{display:flex;align-items:center;gap:8px;min-width:0;font-weight:800;font-size:clamp(12px,1.1vw,18px)}
+  .conf li .e.d{justify-content:flex-end;text-align:right}
+  .conf li img{width:clamp(24px,2vw,34px);height:clamp(24px,2vw,34px);object-fit:contain;flex:none}
+  .conf li .vs{color:var(--gold);font-weight:900}
+  .conf .vz{color:#8b98c9;font-weight:600;padding:8px 0}
+  @keyframes entra{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+  @keyframes pulo{0%{transform:scale(.8)}60%{transform:scale(1.08)}100%{transform:scale(1)}}
+  .slot.ok > *{animation:pulo .45s ease}
+  .rod{margin-top:18px;color:var(--mut);font-size:12px;font-weight:600;text-align:center}
+</style>
+</head>
+<body>
+<header>
+  <div class="t">
+    <h1>Sorteio do Mata-Mata</h1>
+    <p>Supercopa AFC 2026 · Vôlei Masculino · Pote 1 (1º colocados) × Pote 2 (2º colocados)</p>
+  </div>
+  <div class="acts">
+    <label class="tg"><input type="checkbox" id="evita" checked> Evitar time do mesmo grupo</label>
+    <button id="btAtual">↻ Atualizar classificação</button>
+    <button id="btRefaz">Refazer sorteio</button>
+    <button id="btTela">⛶ Tela cheia</button>
+  </div>
+</header>
+<div id="aviso"></div>
+<main class="grid">
+  <section class="pote p1"><h2><span>Pote 1</span>1º colocados</h2><small>Primeiros de cada grupo</small><div class="lista" id="l1"></div></section>
+  <section class="palco">
+    <div class="roleta">
+      <div class="slot" id="s1"><div class="q">?</div><i>Pote 1</i></div>
+      <div class="x">×</div>
+      <div class="slot" id="s2"><div class="q">?</div><i>Pote 2</i></div>
+    </div>
+    <div class="bt"><button class="pri" id="btSort">🎲 Sortear confronto 1</button></div>
+    <div class="conf"><h3>Confrontos sorteados</h3><ol id="conf"><li class="vz" style="display:block;background:none">Nenhum confronto ainda</li></ol></div>
+  </section>
+  <section class="pote p2"><h2><span>Pote 2</span>2º colocados</h2><small>Segundos de cada grupo</small><div class="lista" id="l2"></div></section>
+</main>
+<p class="rod">Sorteio aleatório (gerador criptográfico do navegador). Barra de espaço ou Enter também sorteia.</p>
+
+<script>
+const API = 'https://hngwasixgyvnvfanpuax.supabase.co/functions/v1/api?painel=1';
+const KEY = 'sc-sorteio-mm-2026';
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let pote1 = [], pote2 = [], confrontos = [], girando = false;
+
+const rnd = n => { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const evita = () => $('#evita').checked;
+
+function salvar(){ try{ localStorage.setItem(KEY, JSON.stringify({ confrontos, evita: evita(), chave: chave() })); }catch(e){} }
+function chave(){ return pote1.map(t=>t.nome).join('|') + '#' + pote2.map(t=>t.nome).join('|'); }
+
+async function carregar(){
+  $('#aviso').innerHTML = '';
+  try{
+    const r = await fetch(API + '&_=' + Date.now(), { cache:'no-store' });
+    const d = await r.json();
+    const gs = (d.grupos || []).slice().sort((a,b)=>String(a.letra).localeCompare(b.letra));
+    pote1 = []; pote2 = [];
+    const abertos = [];
+    gs.forEach(g => {
+      const t = g.times || [];
+      if (t[0]) pote1.push({ nome:t[0].nome, logo:t[0].logo, grupo:g.letra });
+      if (t[1]) pote2.push({ nome:t[1].nome, logo:t[1].logo, grupo:g.letra });
+      if ((g.jogosRealizados||0) < (g.jogosTotal||0)) abertos.push(g.letra);
+    });
+    if (abertos.length) $('#aviso').innerHTML = `<div class="aviso">⚠️ Grupo${abertos.length>1?'s':''} ${abertos.join(', ')} ainda ${abertos.length>1?'têm':'tem'} jogo por fazer: a classificação pode mudar. Faça o sorteio oficial só depois do último jogo da fase de grupos (toque em “Atualizar classificação”).</div>`;
+  }catch(e){
+    $('#aviso').innerHTML = '<div class="aviso">Não consegui carregar a classificação. Verifique a internet e toque em “Atualizar classificação”.</div>';
+  }
+  // recupera sorteio salvo se os potes forem os mesmos
+  confrontos = [];
+  try{
+    const s = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (s && s.chave === chave()) { confrontos = s.confrontos || []; $('#evita').checked = s.evita !== false; }
+  }catch(e){}
+  render();
+}
+
+const restantes = (p, lado) => p.filter(t => !confrontos.some(c => c[lado].nome === t.nome));
+const pode = (a, b) => !(evita() && a.grupo === b.grupo);
+
+// existe emparelhamento completo para os que sobraram?
+function viavel(A, B){
+  if (!A.length) return true;
+  const [a, ...ra] = A;
+  return B.some((b, i) => pode(a, b) && viavel(ra, B.filter((_, j) => j !== i)));
+}
+
+function itemTime(t, cls){ return `<div class="time ${cls}" data-n="${esc(t.nome)}"><img src="${esc(t.logo)}" alt="" onerror="this.style.visibility='hidden'"><b>${esc(t.nome)}</b><i>Grupo ${esc(t.grupo)}</i></div>`; }
+
+function render(){
+  const r1 = restantes(pote1,'a'), r2 = restantes(pote2,'b');
+  $('#l1').innerHTML = pote1.map(t => itemTime(t, r1.includes(t) ? '' : 'saiu')).join('') || '<small>Sem dados</small>';
+  $('#l2').innerHTML = pote2.map(t => itemTime(t, r2.includes(t) ? '' : 'saiu')).join('') || '<small>Sem dados</small>';
+  $('#conf').innerHTML = confrontos.length
+    ? confrontos.map((c,i) => `<li><span class="n">Jogo ${i+1}</span><span class="e"><img src="${esc(c.a.logo)}" alt="">${esc(c.a.nome)}</span><span class="vs">×</span><span class="e d">${esc(c.b.nome)}<img src="${esc(c.b.logo)}" alt=""></span></li>`).join('')
+    : '<li class="vz" style="display:block;background:none">Nenhum confronto ainda</li>';
+  const fim = !r1.length || !r2.length;
+  $('#btSort').disabled = fim || girando;
+  $('#btSort').textContent = fim && pote1.length ? '✅ Sorteio concluído' : `🎲 Sortear confronto ${confrontos.length + 1}`;
+  $('#evita').disabled = confrontos.length > 0;
+}
+
+function mostra(slot, t, ok){
+  const el = $(slot);
+  el.className = 'slot ' + (ok ? 'ok' : 'gira');
+  el.innerHTML = `<img src="${esc(t.logo)}" alt="" onerror="this.style.visibility='hidden'"><b>${esc(t.nome)}</b><i>Grupo ${esc(t.grupo)} · ${slot==='#s1'?'1º':'2º'} colocado</i>`;
+}
+function limpaSlot(slot, rot){ $(slot).className='slot'; $(slot).innerHTML = `<div class="q">?</div><i>${rot}</i>`; }
+
+async function gira(slot, lista, escolhido, listaEl){
+  const voltas = 16 + rnd(6);
+  for (let k = 0; k < voltas; k++){
+    const t = k === voltas - 1 ? escolhido : lista[k % lista.length];
+    mostra(slot, t, false);
+    document.querySelectorAll(listaEl + ' .time').forEach(e => e.classList.toggle('foco', e.dataset.n === t.nome));
+    await sleep(60 + Math.pow(k / voltas, 3) * 380);
+  }
+  mostra(slot, escolhido, true);
+  await sleep(700);
+}
+
+async function sortear(){
+  if (girando) return;
+  const r1 = restantes(pote1,'a'), r2 = restantes(pote2,'b');
+  if (!r1.length || !r2.length) return;
+  girando = true; render();
+  limpaSlot('#s1','Pote 1'); limpaSlot('#s2','Pote 2');
+  // pote 1: qualquer time que ainda permita completar o sorteio
+  const c1 = r1.filter(a => r2.some((b,i) => pode(a,b) && viavel(r1.filter(x=>x!==a), r2.filter((_,j)=>j!==i))));
+  const a = (c1.length ? c1 : r1)[rnd((c1.length ? c1 : r1).length)];
+  await gira('#s1', r1, a, '#l1');
+  // pote 2: adversário válido que mantém o resto possível
+  const c2 = r2.filter((b,i) => pode(a,b) && viavel(r1.filter(x=>x!==a), r2.filter((_,j)=>j!==i)));
+  const b = (c2.length ? c2 : r2)[rnd((c2.length ? c2 : r2).length)];
+  await gira('#s2', r2, b, '#l2');
+  confrontos.push({ a, b });
+  salvar();
+  girando = false;
+  render();
+}
+
+$('#btSort').onclick = sortear;
+$('#btAtual').onclick = carregar;
+$('#btRefaz').onclick = () => {
+  if (girando) return;
+  const b = $('#btRefaz');
+  if (!b.dataset.conf) { b.dataset.conf = 1; b.textContent = 'Confirmar: apagar sorteio?'; setTimeout(()=>{ delete b.dataset.conf; b.textContent='Refazer sorteio'; }, 4000); return; }
+  delete b.dataset.conf; b.textContent = 'Refazer sorteio';
+  confrontos = []; salvar(); limpaSlot('#s1','Pote 1'); limpaSlot('#s2','Pote 2'); render();
+};
+$('#evita').onchange = () => { salvar(); render(); };
+$('#btTela').onclick = () => { const d = document.documentElement; (document.fullscreenElement ? document.exitFullscreen() : d.requestFullscreen?.())?.catch?.(()=>{}); };
+document.addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && e.target.tagName !== 'BUTTON' && e.target.tagName !== 'INPUT') { e.preventDefault(); sortear(); } });
+carregar();
+</script>
+</body>
+</html>
