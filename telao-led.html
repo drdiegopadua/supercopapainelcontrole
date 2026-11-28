@@ -760,7 +760,9 @@ const ESCURAS = ['campeao'];   // telas em modo escuro
    ============================================================================= */
 // o telão fica na quadra principal: ao vivo e próximos jogos só dela
 const QUADRA_TELAO = /eurico/i;
-const daQuadra = d => ({ ...d, jogosAoVivo:(d.jogosAoVivo||[]).filter(j=>QUADRA_TELAO.test(j.quadra||'')), proximosJogos:(d.proximosJogos||[]).filter(j=>QUADRA_TELAO.test(j.quadra||'')), jogosFinalizados:(d.jogosFinalizados||[]).filter(j=>QUADRA_TELAO.test(j.quadra||'')) });
+// ao vivo: os da Eurico primeiro; se não houver nenhum lá, mostra o que estiver rolando na outra quadra (nunca "Intervalo" com jogo aberto)
+const aoVivoTelao = js => { const e = (js||[]).filter(j=>QUADRA_TELAO.test(j.quadra||'')); return e.length ? e : (js||[]); };
+const daQuadra = d => ({ ...d, jogosAoVivo:aoVivoTelao(d.jogosAoVivo), proximosJogos:(d.proximosJogos||[]).filter(j=>QUADRA_TELAO.test(j.quadra||'')), jogosFinalizados:(d.jogosFinalizados||[]).filter(j=>QUADRA_TELAO.test(j.quadra||'')) });
 /* contagem de exibições de logos de patrocinadores no telão (vai para o relatório final) */
 const PATROC_INICIO = Date.parse('2026-11-28T13:00:00-03:00'), CONT_LOGOS = {};
 function contaLogos(local, urls){
