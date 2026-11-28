@@ -137,6 +137,8 @@ function aplicarEvento(e: Any, log: Any[], tipo: string, dd: Any): { erro?: stri
   if (tipo === "definirEscalacaoSet") {
     if (e.status !== "em_andamento") return { erro: "Partida não está em andamento." };
     const rotA = (dd.rotacaoCasa || []).slice(0, 6), rotB = (dd.rotacaoVisitante || []).slice(0, 6);
+    // Placar Manual não tem escalação: libera o set sem mexer nas rotações
+    if (!rotA.length && !rotB.length) { e.rotacaoConfirmadaSet = e.setAtual; return {}; }
     if (rotA.filter((p: Any) => p && p.nome).length < 6 || rotB.filter((p: Any) => p && p.nome).length < 6) return { erro: "Preencha as 6 posições de quadra das duas equipes." };
     e.rotacaoCasa = rotA; e.rotacaoVisitante = rotB; e.rotacaoConfirmadaSet = e.setAtual;
     if (dd.capitaoQuadraCasa) e.capitaoQuadraCasa = dd.capitaoQuadraCasa;

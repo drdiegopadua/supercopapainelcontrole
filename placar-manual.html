@@ -554,8 +554,12 @@ async function flushQueue(){
       conectado=false;
     } else {
       conectado=true;
-      // atualizar estado do servidor
-      if(r.estado){sincronizarEstadoServidor(r.estado)}
+      const recusados=(r.erros||[]).filter(x=>/Confirme a escala/.test(x.erro||''));
+      if(recusados.length){
+        // set novo ainda não liberado no servidor: libera e reenvia os pontos recusados (não zera a tela)
+        try{await post({acao:'definirEscalacaoSet',id:S.partidaId,rotacaoCasa:[],rotacaoVisitante:[]})}catch(_){}
+        fila=recusados.map(x=>lote[x.indice]).filter(Boolean).concat(fila);
+      } else if(r.estado){sincronizarEstadoServidor(r.estado)}
     }
   }catch(ex){
     fila=lote.concat(fila);
