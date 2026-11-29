@@ -1794,8 +1794,18 @@ async function elegiveisDestaque(incluirTeste: boolean) {
     // quem entrou por substituição só tem o nome (o número vem do cadastro/elenco quando existir)
     (e.substituicoes || []).forEach((s: Any) => add(s.equipe === "A" ? r.equipe_casa : r.equipe_visitante, { nome: s.entrou, numero: "" }));
   });
-  // completa o número com o cadastro de atletas
+  // jogos lançados pelo placar manual / resultado não têm escalação: libera todo o elenco cadastrado das equipes que já jogaram
   const { data: cad } = await sb.from("atletas").select("equipe,numero,nome,tipo");
+  const { data: fins } = await sb.from("jogos").select("casa,visitante,status").in("status", ["finalizado", "wo"]);
+  const jogaram = new Set<string>();
+  (data || []).filter((r: Any) => incluirTeste || !ehTeste(r.id)).forEach((r: Any) => { jogaram.add(chaveEq(r.equipe_casa)); jogaram.add(chaveEq(r.equipe_visitante)); });
+  (fins || []).forEach((j: Any) => { if (j.casa) jogaram.add(chaveEq(j.casa)); if (j.visitante) jogaram.add(chaveEq(j.visitante)); });
+  (cad || []).forEach((a: Any) => {
+    if ((a.tipo || "Atleta") !== "Atleta" || !jogaram.has(chaveEq(a.equipe))) return;
+    const eq = Object.keys(porEquipe).find((x) => chaveEq(x) === chaveEq(a.equipe)) || a.equipe.toString().trim();
+    add(eq, { nome: a.nome, numero: a.numero });
+  });
+  // completa o número com o cadastro de atletas
   (cad || []).forEach((a: Any) => {
     if ((a.tipo || "Atleta") !== "Atleta") return;
     const eq = Object.keys(porEquipe).find((x) => chaveEq(x) === chaveEq(a.equipe));
