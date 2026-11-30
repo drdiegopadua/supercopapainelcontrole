@@ -1201,11 +1201,18 @@ async function registrarPatrocinio(d: Any) {
   const { error } = await sb.rpc("registrar_patrocinio", { p_dia: dia, p_plat: plat, p_local: local, p_slugs: slugs });
   return error ? { ok: false, erro: error.message } : { ok: true };
 }
+const PATROCINIO_FORA_DAS_ESTATISTICAS = ["prefeitura-afonso-claudio"];   // aparece nos logos, mas não entra nos números
 async function statsPatrocinio() {
-  const [{ data, error }, { data: tl }] = await Promise.all([sb.rpc("patrocinio_resumo"), sb.from("patrocinio_diario").select("local,patrocinador,n").eq("plataforma", "telao")]);
+  const FORA = PATROCINIO_FORA_DAS_ESTATISTICAS;
+  const [{ data, error }, { data: tl }, { data: fora }] = await Promise.all([sb.rpc("patrocinio_resumo"), sb.from("patrocinio_diario").select("local,patrocinador,n").eq("plataforma", "telao"), sb.from("patrocinio_diario").select("dia,plataforma,local,patrocinador,n").in("patrocinador", FORA)]);
   if (error) return { ok: false, erro: error.message };
+  if (data && fora && fora.length) {
+    const tira = (lista: Any[], campo: string, chave: string, n: number) => { const x = (lista || []).find((y: Any) => String(y[campo]) === chave); if (x) x.n = Math.max(0, Number(x.n) - n); };
+    fora.forEach((r: Any) => { const n = Number(r.n) || 0; data.total = Math.max(0, Number(data.total) - n); tira(data.porPlataforma, "plataforma", r.plataforma, n); tira(data.porLocal, "local", r.local, n); tira(data.porDia, "dia", String(r.dia), n); });
+    data.porPatrocinador = (data.porPatrocinador || []).filter((x: Any) => !FORA.includes(x.patrocinador));
+  }
   const por: Record<string, number> = {}, loc: Record<string, number> = {};
-  (tl || []).forEach((r: Any) => { por[r.patrocinador] = (por[r.patrocinador] || 0) + Number(r.n); loc[r.local] = (loc[r.local] || 0) + Number(r.n); });
+  (tl || []).filter((r: Any) => !FORA.includes(r.patrocinador)).forEach((r: Any) => { por[r.patrocinador] = (por[r.patrocinador] || 0) + Number(r.n); loc[r.local] = (loc[r.local] || 0) + Number(r.n); });
   const telao = { total: Object.values(por).reduce((a, b) => a + b, 0), porPatrocinador: Object.entries(por).map(([patrocinador, n]) => ({ patrocinador, n })).sort((a, b) => b.n - a.n), porLocal: loc };
   return { ok: true, ...data, telao };
 }
