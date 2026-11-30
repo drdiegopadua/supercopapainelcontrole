@@ -45,7 +45,7 @@ var ITENS=[['acolhimento','Acolhimento'],['video_check','Vídeo check'],['bebida
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function avg(a){return a.length?a.reduce(function(x,y){return x+y},0)/a.length:null}
 function f1(v){return v==null?'—':v.toFixed(1).replace('.',',')}
-function load(){document.getElementById('m').innerHTML='<div class="card empty">Carregando…</div>';fetch(API+'?action=avaliacao&t='+Date.now()).then(function(r){return r.json()}).then(function(j){ALL=(j.respostas||[]);opts();render()}).catch(function(e){document.getElementById('m').innerHTML='<div class="card empty">Erro ao carregar: '+esc(e.message)+'</div>'})}
+function load(){document.getElementById('m').innerHTML='<div class="card empty">Carregando…</div>';fetch(API+'?action=avaliacao&t='+Date.now()).then(function(r){return r.json()}).then(function(j){ALL=(j.respostas||[]).filter(function(r){return r.perfil!=='TESTE'});opts();render()}).catch(function(e){document.getElementById('m').innerHTML='<div class="card empty">Erro ao carregar: '+esc(e.message)+'</div>'})}
 function opts(){[['fp','perfil'],['fe','equipe']].forEach(function(p){var s=document.getElementById(p[0]),v=s.value,u={};ALL.forEach(function(r){if(r[p[1]])u[r[p[1]]]=1});s.length=1;Object.keys(u).sort().forEach(function(k){var o=document.createElement('option');o.value=o.textContent=k;s.appendChild(o)});s.value=v})}
 function filt(){var p=document.getElementById('fp').value,e=document.getElementById('fe').value;return ALL.filter(function(r){return(!p||r.perfil===p)&&(!e||r.equipe===e)})}
 function render(){
