@@ -1368,7 +1368,9 @@ async function acessosLog() {
   const l = await paginar("acessos_log", "data,plataforma");
   return { ok: true, log: l.map((r) => ({ data: r.data, plataforma: r.plataforma })) };
 }
+const EDICAO_2026_ENCERRADA = new Date("2026-11-30T00:00:00-03:00");   // depois disso: sem votos nem respostas de quiz
 async function registrarQuiz(d: Any) {
+  if (new Date() >= EDICAO_2026_ENCERRADA) return { ok: false, erro: "O quiz da Supercopa 2026 foi encerrado." };
   const num = (x: Any) => { const n = parseFloat((x ?? "0").toString().replace("%", "").replace(",", ".")); return Number.isFinite(n) ? n : 0; };
   const nome = (d.nome || "").toString().trim().slice(0, 120);
   if (!nome) return { ok: false, erro: "Nome obrigatório" };
@@ -2018,6 +2020,7 @@ async function rotear(acao: string, d: Any, ehGet: boolean): Promise<Any | null>
     }
     case "excluir": { const c: Any = await papel(d.auth, ["admin", "organizacao"]); if (c.erro) return { ok: false, erro: c.erro }; const id = parseInt(d.rowIndex); if (id > 0) await sb.from("destaques").delete().eq("id", id); return { ok: true }; }
     case "votar": case "votar_atleta": {
+      if (new Date() >= EDICAO_2026_ENCERRADA) return { ok: false, erro: "A votação da Supercopa 2026 foi encerrada." };
       const atleta = (d.atleta || "").toString().trim(), time = (d.time || "").toString().trim();
       if (!atleta) return { ok: false, erro: "Nome do atleta obrigatório" };
       const { error } = await sb.from("galera_votos").insert({ atleta, time });

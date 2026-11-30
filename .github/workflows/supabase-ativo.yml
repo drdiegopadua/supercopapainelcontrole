@@ -1,0 +1,43 @@
+# Mantém o projeto do Supabase acordado na entressafra.
+# No plano gratuito, o Supabase pausa o projeto depois de 7 dias sem uso.
+# Este robô consulta a API (que lê o banco) a cada 2 dias.
+# O GitHub desliga robôs agendados de repositórios sem commits há 60 dias,
+# então, uma vez por mês, ele também grava a data num arquivo e faz um commit.
+name: Supabase sempre ativo
+
+on:
+  schedule:
+    - cron: "17 12 */2 * *"   # a cada 2 dias, 09h17 de Brasília
+  workflow_dispatch: {}          # botão "Run workflow" para testar na hora
+
+permissions:
+  contents: write
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Consulta a API (lê o banco)
+        run: |
+          set -e
+          API="https://hngwasixgyvnvfanpuax.supabase.co/functions/v1/api"
+          for a in "painel=1" "action=votacao" "action=noticias"; do
+            code=$(curl -s -o /tmp/r.json -w "%{http_code}" --max-time 60 "$API?$a")
+            echo "$a -> HTTP $code"
+            head -c 200 /tmp/r.json; echo
+          done
+          test "$code" = "200"
+
+      - uses: actions/checkout@v4
+
+      - name: Commit mensal (evita o GitHub desligar o robô)
+        run: |
+          mes=$(date -u +%Y-%m)
+          if ! grep -q "$mes" .github/supabase-ativo.txt 2>/dev/null; then
+            echo "Último commit automático: $(date -u +%Y-%m-%dT%H:%MZ) ($mes)" > .github/supabase-ativo.txt
+            git config user.name "supercopa-robo"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add .github/supabase-ativo.txt
+            git commit -m "robô: Supabase ativo ($mes)"
+            git push
+          fi
