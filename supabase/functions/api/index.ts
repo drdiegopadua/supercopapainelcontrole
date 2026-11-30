@@ -1376,6 +1376,17 @@ async function rankingQuiz() {
   ranking.sort((a: Any, b: Any) => (parseFloat(b.pct) || 0) - (parseFloat(a.pct) || 0) || (parseFloat(a.tempo) || 999) - (parseFloat(b.tempo) || 999));
   return { ranking };
 }
+async function registrarAvaliacao(d: Any) {
+  const n = (x: Any, a: number, b: number) => { const v = parseInt(x); return Number.isFinite(v) && v >= a && v <= b ? v : null; };
+  const t = (x: Any, m: number) => (x ?? "").toString().trim().slice(0, m) || null;
+  const row = { perfil: t(d.perfil, 40), equipe: t(d.equipe, 80), acolhimento: n(d.acolhimento, 1, 5), video_check: n(d.videoCheck, 1, 5), bebidas_coroa: n(d.bebidasCoroa, 1, 5), pizzaria_express: n(d.pizzariaExpress, 1, 5), nota_geral: n(d.notaGeral, 0, 10), melhor_estrutura: t(d.melhorEstrutura, 40), positivos: t(d.positivos, 3000), negativos: t(d.negativos, 3000) };
+  if (row.nota_geral === null) return { ok: false, erro: "Dê a sua nota geral para a Supercopa." };
+  const { error } = await sb.from("avaliacao_supercopa").insert(row);
+  return error ? { ok: false, erro: error.message } : { ok: true };
+}
+async function listarAvaliacoes() {
+  return { ok: true, respostas: await paginar("avaliacao_supercopa", "*") };
+}
 async function registrarFeedback(d: Any) {
   const n = (x: Any) => { const v = parseInt(x); return v >= 1 && v <= 10 ? v : null; };
   if ([d.organizacao, d.arbitragem, d.app, d.notaGeral, d.recomendaria].every((x) => n(x) === null)) return { ok: false, erro: "Responda pelo menos uma nota." };
@@ -1954,6 +1965,7 @@ async function rotear(acao: string, d: Any, ehGet: boolean): Promise<Any | null>
     case "patrocinio_stats": return await statsPatrocinio();
     case "tipo:push_subscribe": case "tipo:push_unsubscribe": case "tipo:push_limpar": return { ok: true };   // push usa servidor próprio (Render)
     case "feedback": return ehGet ? await listarFeedback() : await registrarFeedback(d);
+    case "avaliacao": return ehGet ? await listarAvaliacoes() : await registrarAvaliacao(d);
     case "importarLegado": return await importarLegado(d);
     case "excluirInscricao": return await excluirInscricao(d);
     case "inscrever": return await inscrever(d);

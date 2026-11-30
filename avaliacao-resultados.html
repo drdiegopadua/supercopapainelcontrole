@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Resultados da Avaliação · Supercopa 2026</title>
+<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,700;0,800;1,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0f2462;--royal:#1b52e0;--gold:#f4c542;--ink:#0d1b3d;--mute:#5d6b8a;--line:#dbe3f3;--bg:#eef3fc}
+*{box-sizing:border-box;margin:0}
+body{font:15px/1.45 Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg);padding:0 0 40px}
+header{background:linear-gradient(160deg,#1846e0,var(--navy));color:#fff;padding:22px 16px 26px}
+header .in,main{max-width:1000px;margin:0 auto}
+h1{font:italic 800 34px/1 "Barlow Condensed";text-transform:uppercase}h1 em{color:var(--gold);font-style:inherit}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+select,button{min-height:40px;border-radius:10px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;font:600 14px Inter;padding:0 12px}
+select option{color:#000}
+button{cursor:pointer;background:var(--gold);color:var(--navy);border-color:var(--gold)}
+main{padding:16px;display:grid;gap:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;min-width:0}
+.card small{display:block;font:700 11px Inter;letter-spacing:1.4px;text-transform:uppercase;color:var(--mute)}
+.big{font:800 44px/1 "Barlow Condensed";color:var(--navy);margin-top:6px}
+.big span{font-size:20px;color:var(--mute)}
+.meter{height:8px;border-radius:6px;background:#e6ecf8;margin-top:10px;overflow:hidden}.meter i{display:block;height:100%;background:var(--gold)}
+.n{font-size:12px;color:var(--mute);margin-top:6px}
+h2{font:italic 800 22px "Barlow Condensed";text-transform:uppercase;color:var(--navy);margin-bottom:10px}
+.row{display:flex;align-items:center;gap:10px;margin:6px 0;font-size:14px}.row b{width:150px;flex-shrink:0;font-weight:600}.row .meter{flex:1;margin:0}.row span{width:70px;text-align:right;color:var(--mute);font-size:13px}
+.dist{display:grid;grid-template-columns:repeat(11,1fr);gap:4px;align-items:end;height:120px;margin-top:8px}
+.dist div{background:var(--royal);border-radius:4px 4px 0 0;min-height:2px;position:relative}
+.dist div:after{content:attr(data-c);position:absolute;top:-16px;left:0;right:0;text-align:center;font-size:11px;color:var(--mute)}
+.distl{display:grid;grid-template-columns:repeat(11,1fr);gap:4px;text-align:center;font:700 12px Inter;color:var(--mute);margin-top:4px}
+.cm{border-top:1px solid var(--line);padding:10px 0;font-size:14px}.cm:first-of-type{border-top:0}
+.cm .m{font-size:12px;color:var(--mute);margin-bottom:3px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.empty{color:var(--mute);font-size:14px}
+</style></head><body>
+<header><div class="in">
+<h1>Avaliação <em>Supercopa 2026</em></h1>
+<div class="bar"><select id="fp"><option value="">Todos os perfis</option></select><select id="fe"><option value="">Todas as equipes</option></select><button id="rf" type="button" style="background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.35)">Atualizar</button><button id="csv" type="button">Baixar planilha (CSV)</button></div>
+</div></header>
+<main id="m"><div class="card empty">Carregando…</div></main>
+<script>
+var API='https://hngwasixgyvnvfanpuax.supabase.co/functions/v1/api',ALL=[];
+var ITENS=[['acolhimento','Acolhimento'],['video_check','Vídeo check'],['bebidas_coroa','Bebidas da Coroa'],['pizzaria_express','Pizzaria Express']];
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function avg(a){return a.length?a.reduce(function(x,y){return x+y},0)/a.length:null}
+function f1(v){return v==null?'—':v.toFixed(1).replace('.',',')}
+function load(){document.getElementById('m').innerHTML='<div class="card empty">Carregando…</div>';fetch(API+'?action=avaliacao&t='+Date.now()).then(function(r){return r.json()}).then(function(j){ALL=(j.respostas||[]);opts();render()}).catch(function(e){document.getElementById('m').innerHTML='<div class="card empty">Erro ao carregar: '+esc(e.message)+'</div>'})}
+function opts(){[['fp','perfil'],['fe','equipe']].forEach(function(p){var s=document.getElementById(p[0]),v=s.value,u={};ALL.forEach(function(r){if(r[p[1]])u[r[p[1]]]=1});s.length=1;Object.keys(u).sort().forEach(function(k){var o=document.createElement('option');o.value=o.textContent=k;s.appendChild(o)});s.value=v})}
+function filt(){var p=document.getElementById('fp').value,e=document.getElementById('fe').value;return ALL.filter(function(r){return(!p||r.perfil===p)&&(!e||r.equipe===e)})}
+function render(){
+ var L=filt(),m=document.getElementById('m');
+ if(!L.length){m.innerHTML='<div class="card empty">Nenhuma resposta ainda'+(ALL.length?' com esse filtro':'')+'. Link do formulário: <b>supercopaafc.com.br/avaliacao.html</b></div>';return}
+ var notas=L.map(function(r){return r.nota_geral}).filter(function(v){return v!=null});
+ var prom=notas.filter(function(v){return v>=9}).length,det=notas.filter(function(v){return v<=6}).length,nps=notas.length?Math.round((prom-det)/notas.length*100):0;
+ var h='<div class="grid"><div class="card"><small>Respostas</small><div class="big">'+L.length+'</div></div>'
+  +'<div class="card"><small>Nota geral média</small><div class="big">'+f1(avg(notas))+'<span> / 10</span></div><div class="meter"><i style="width:'+(avg(notas)||0)*10+'%"></i></div></div>'
+  +'<div class="card"><small>NPS</small><div class="big">'+nps+'</div><div class="n">'+prom+' notas 9–10 · '+det+' notas 0–6</div></div></div>';
+ h+='<div class="cols"><div class="card"><h2>Notas (1 a 5 estrelas)</h2>'+ITENS.map(function(it){var v=L.map(function(r){return r[it[0]]}).filter(function(x){return x!=null}),na=L.length-v.length,a=avg(v);return '<div class="row"><b>'+it[1]+'</b><div class="meter"><i style="width:'+(a||0)*20+'%"></i></div><span>'+f1(a)+' ★</span></div><div class="n" style="margin:-2px 0 8px">'+v.length+' notas'+(na?' · '+na+' não usaram':'')+'</div>'}).join('')+'</div>';
+ var est={};L.forEach(function(r){if(r.melhor_estrutura)est[r.melhor_estrutura]=(est[r.melhor_estrutura]||0)+1});
+ h+='<div class="card"><h2>Melhor estrutura do ES?</h2>'+['Sim, é a melhor','Uma das melhores','Não'].map(function(k){var c=est[k]||0,p=Math.round(c/L.length*100);return '<div class="row"><b>'+k+'</b><div class="meter"><i style="width:'+p+'%"></i></div><span>'+p+'% ('+c+')</span></div>'}).join('');
+ var pf={};L.forEach(function(r){pf[r.perfil||'—']=(pf[r.perfil||'—']||0)+1});
+ h+='<h2 style="margin-top:16px">Quem respondeu</h2>'+Object.keys(pf).map(function(k){return '<div class="row"><b>'+esc(k)+'</b><div class="meter"><i style="width:'+Math.round(pf[k]/L.length*100)+'%"></i></div><span>'+pf[k]+'</span></div>'}).join('')+'</div></div>';
+ var d=[];for(var i=0;i<=10;i++)d.push(notas.filter(function(v){return v===i}).length);var mx=Math.max.apply(null,d)||1;
+ h+='<div class="card"><h2>Distribuição da nota geral</h2><div class="dist">'+d.map(function(c){return '<div data-c="'+(c||'')+'" style="height:'+Math.round(c/mx*100)+'%"></div>'}).join('')+'</div><div class="distl">'+d.map(function(c,i){return '<span>'+i+'</span>'}).join('')+'</div></div>';
+ function lista(k,t){var c=L.filter(function(r){return r[k]}).slice().reverse();return '<div class="card"><h2>'+t+' ('+c.length+')</h2>'+(c.length?c.map(function(r){return '<div class="cm"><div class="m">'+esc(r.perfil||'')+' · '+esc(r.equipe||'')+' · nota '+r.nota_geral+'</div>'+esc(r[k])+'</div>'}).join(''):'<div class="empty">Nenhum comentário.</div>')+'</div>'}
+ h+='<div class="cols">'+lista('positivos','👍 Pontos positivos')+lista('negativos','👎 Pontos negativos')+'</div>';
+ m.innerHTML=h;
+}
+document.getElementById('fp').onchange=render;document.getElementById('fe').onchange=render;document.getElementById('rf').onclick=load;
+document.getElementById('csv').onclick=function(){
+ var C=[['criado_em','Data'],['perfil','Perfil'],['equipe','Equipe'],['acolhimento','Acolhimento'],['video_check','Vídeo check'],['bebidas_coroa','Bebidas da Coroa'],['pizzaria_express','Pizzaria Express'],['melhor_estrutura','Melhor estrutura do ES'],['nota_geral','Nota geral'],['positivos','Pontos positivos'],['negativos','Pontos negativos']];
+ var q=function(v){v=v==null?'':String(v);return '"'+v.replace(/"/g,'""')+'"'};
+ var rows=[C.map(function(c){return q(c[1])}).join(';')].concat(filt().map(function(r){return C.map(function(c){return q(c[0]==='criado_em'?new Date(r[c[0]]).toLocaleString('pt-BR'):r[c[0]])}).join(';')}));
+ var a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+rows.join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download='avaliacao-supercopa-2026.csv';a.click();
+};
+load();
+</script>
+</body></html>
