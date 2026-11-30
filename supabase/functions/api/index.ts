@@ -1379,7 +1379,7 @@ async function rankingQuiz() {
 async function registrarAvaliacao(d: Any) {
   const n = (x: Any, a: number, b: number) => { const v = parseInt(x); return Number.isFinite(v) && v >= a && v <= b ? v : null; };
   const t = (x: Any, m: number) => (x ?? "").toString().trim().slice(0, m) || null;
-  const row = { perfil: t(d.perfil, 40), equipe: t(d.equipe, 80), acolhimento: n(d.acolhimento, 1, 5), video_check: n(d.videoCheck, 1, 5), bebidas_coroa: n(d.bebidasCoroa, 1, 5), pizzaria_express: n(d.pizzariaExpress, 1, 5), nota_geral: n(d.notaGeral, 0, 10), melhor_estrutura: t(d.melhorEstrutura, 40), positivos: t(d.positivos, 3000), negativos: t(d.negativos, 3000) };
+  const row = { perfil: t(d.perfil, 40), equipe: t(d.equipe, 80), acolhimento: n(d.acolhimento, 1, 5), video_check: n(d.videoCheck, 1, 5), organizacao: n(d.organizacao, 1, 5), comunicacao: n(d.comunicacao, 1, 5), alojamento: n(d.alojamento, 1, 5), arbitragem: n(d.arbitragem, 1, 5), formato: n(d.formato, 1, 5), app_site: n(d.appSite, 1, 5), transmissao: n(d.transmissao, 1, 5), bebidas_coroa: n(d.bebidasCoroa, 1, 5), pizzaria_express: n(d.pizzariaExpress, 1, 5), nota_geral: n(d.notaGeral, 0, 10), melhor_estrutura: t(d.melhorEstrutura, 40), positivos: t(d.positivos, 3000), negativos: t(d.negativos, 3000) };
   if (row.nota_geral === null) return { ok: false, erro: "Dê a sua nota geral para a Supercopa." };
   const { error } = await sb.from("avaliacao_supercopa").insert(row);
   return error ? { ok: false, erro: error.message } : { ok: true };

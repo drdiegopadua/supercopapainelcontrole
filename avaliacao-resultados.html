@@ -41,7 +41,7 @@ h2{font:italic 800 22px "Barlow Condensed";text-transform:uppercase;color:var(--
 <main id="m"><div class="card empty">Carregando…</div></main>
 <script>
 var API='https://hngwasixgyvnvfanpuax.supabase.co/functions/v1/api',ALL=[];
-var ITENS=[['acolhimento','Acolhimento'],['video_check','Vídeo check'],['bebidas_coroa','Bebidas da Coroa'],['pizzaria_express','Pizzaria Express']];
+var ITENS=[['organizacao','Organização geral'],['comunicacao','Comunicação'],['acolhimento','Acolhimento'],['alojamento','Alojamento'],['arbitragem','Arbitragem'],['video_check','Vídeo check'],['formato','Formato'],['app_site','App e site'],['transmissao','Transmissão'],['bebidas_coroa','Bebidas da Coroa'],['pizzaria_express','Pizzaria Express']];
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function avg(a){return a.length?a.reduce(function(x,y){return x+y},0)/a.length:null}
 function f1(v){return v==null?'—':v.toFixed(1).replace('.',',')}
@@ -56,7 +56,7 @@ function render(){
  var h='<div class="grid"><div class="card"><small>Respostas</small><div class="big">'+L.length+'</div></div>'
   +'<div class="card"><small>Nota geral média</small><div class="big">'+f1(avg(notas))+'<span> / 10</span></div><div class="meter"><i style="width:'+(avg(notas)||0)*10+'%"></i></div></div>'
   +'<div class="card"><small>NPS</small><div class="big">'+nps+'</div><div class="n">'+prom+' notas 9–10 · '+det+' notas 0–6</div></div></div>';
- h+='<div class="cols"><div class="card"><h2>Notas (1 a 5 estrelas)</h2>'+ITENS.map(function(it){var v=L.map(function(r){return r[it[0]]}).filter(function(x){return x!=null}),na=L.length-v.length,a=avg(v);return '<div class="row"><b>'+it[1]+'</b><div class="meter"><i style="width:'+(a||0)*20+'%"></i></div><span>'+f1(a)+' ★</span></div><div class="n" style="margin:-2px 0 8px">'+v.length+' notas'+(na?' · '+na+' não usaram':'')+'</div>'}).join('')+'</div>';
+ h+='<div class="cols"><div class="card"><h2>Notas (1 a 5 estrelas)</h2>'+ITENS.map(function(it){var v=L.map(function(r){return r[it[0]]}).filter(function(x){return x!=null}),na=L.length-v.length,a=avg(v);return '<div class="row"><b>'+it[1]+'</b><div class="meter"><i style="width:'+(a||0)*20+'%"></i></div><span>'+f1(a)+' ★</span></div><div class="n" style="margin:-2px 0 8px">'+v.length+' notas'+(na?' · '+na+' sem nota (não usou)':'')+'</div>'}).join('')+'</div>';
  var est={};L.forEach(function(r){if(r.melhor_estrutura)est[r.melhor_estrutura]=(est[r.melhor_estrutura]||0)+1});
  h+='<div class="card"><h2>Melhor estrutura do ES?</h2>'+['Sim, é a melhor','Uma das melhores','Não'].map(function(k){var c=est[k]||0,p=Math.round(c/L.length*100);return '<div class="row"><b>'+k+'</b><div class="meter"><i style="width:'+p+'%"></i></div><span>'+p+'% ('+c+')</span></div>'}).join('');
  var pf={};L.forEach(function(r){pf[r.perfil||'—']=(pf[r.perfil||'—']||0)+1});
@@ -69,7 +69,7 @@ function render(){
 }
 document.getElementById('fp').onchange=render;document.getElementById('fe').onchange=render;document.getElementById('rf').onclick=load;
 document.getElementById('csv').onclick=function(){
- var C=[['criado_em','Data'],['perfil','Perfil'],['equipe','Equipe'],['acolhimento','Acolhimento'],['video_check','Vídeo check'],['bebidas_coroa','Bebidas da Coroa'],['pizzaria_express','Pizzaria Express'],['melhor_estrutura','Melhor estrutura do ES'],['nota_geral','Nota geral'],['positivos','Pontos positivos'],['negativos','Pontos negativos']];
+ var C=[['criado_em','Data'],['perfil','Perfil'],['equipe','Equipe'],['organizacao','Organização geral'],['comunicacao','Comunicação'],['acolhimento','Acolhimento'],['alojamento','Alojamento'],['arbitragem','Arbitragem'],['video_check','Vídeo check'],['formato','Formato'],['app_site','App e site'],['transmissao','Transmissão'],['bebidas_coroa','Bebidas da Coroa'],['pizzaria_express','Pizzaria Express'],['melhor_estrutura','Melhor estrutura do ES'],['nota_geral','Nota geral'],['positivos','Pontos positivos'],['negativos','Pontos negativos']];
  var q=function(v){v=v==null?'':String(v);return '"'+v.replace(/"/g,'""')+'"'};
  var rows=[C.map(function(c){return q(c[1])}).join(';')].concat(filt().map(function(r){return C.map(function(c){return q(c[0]==='criado_em'?new Date(r[c[0]]).toLocaleString('pt-BR'):r[c[0]])}).join(';')}));
  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+rows.join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download='avaliacao-supercopa-2026.csv';a.click();
