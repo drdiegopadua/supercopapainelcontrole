@@ -1732,6 +1732,32 @@ async function chatListar(d: Any) {
   return { ok: true, aberta: cfg.aberta || teste, antes: cfg.antes && !teste, depois: cfg.depois && !teste, pausado: cfg.pausado && !teste, abreEm: cfg.abreEm, encerraEm: cfg.encerraEm,
     mensagens: (data || []).reverse().map((m: Any) => ({ id: m.id, apelido: m.apelido, texto: m.texto, hora: chatHora(m.criado_em), oficial: !!m.oficial })) };
 }
+// ════════ Torcidômetro ════════
+// jogo ao vivo na quadra principal (ou o informado); devolve as duas torcidas
+async function jogoTorcida(id?: string) {
+  let q = sb.from("jogos").select("id,modalidade,casa,visitante,status,quadra").eq("modalidade", "volei");
+  q = id ? q.eq("id", id) : q.eq("status", "ao_vivo");
+  const { data } = await q;
+  const l = (data || []) as Any[];
+  return l.find((j) => /principal|eurico/i.test(j.quadra || "")) || l[0] || null;
+}
+async function torcidaPlacar(d: Any) {
+  const j: Any = await jogoTorcida(d.jogo ? String(d.jogo) : undefined);
+  if (!j) return { ok: true, jogo: null };
+  const { data } = await sb.from("torcida").select("equipe,n").eq("jogo", j.id);
+  const n = (e: string) => Number(((data || []) as Any[]).find((x) => x.equipe === e)?.n || 0);
+  return { ok: true, jogo: { id: j.id, status: j.status, casa: j.casa, visitante: j.visitante, quadra: j.quadra }, casa: n(j.casa), visitante: n(j.visitante) };
+}
+async function torcer(d: Any) {
+  const j: Any = await jogoTorcida(String(d.jogo || ""));
+  if (!j || j.status !== "ao_vivo") return { ok: false, erro: "O torcidômetro abre quando o jogo começa." };
+  const eq = String(d.equipe || "");
+  if (eq !== j.casa && eq !== j.visitante) return { ok: false, erro: "Equipe fora deste jogo." };
+  const vezes = Math.max(1, Math.min(40, parseInt(d.n) || 1));   // o app junta os toques e manda a cada 2 s
+  const { error } = await sb.rpc("torcer", { p_jogo: j.id, p_equipe: eq, p_n: vezes });
+  if (error) return { ok: false, erro: error.message };
+  return await torcidaPlacar({ jogo: j.id });
+}
 async function chatEnviar(d: Any) {
   const teste = d.teste === true || d.teste === "1";
   let oficial = false;
@@ -1958,6 +1984,8 @@ async function rotear(acao: string, d: Any, ehGet: boolean): Promise<Any | null>
     case "galeriaEnviar": return await galeriaEnviar(d);
     case "galeriaRemover": return await galeriaRemover(d);
     case "chat": return await chatListar(d);
+    case "torcida": return await torcidaPlacar(d);
+    case "torcer": return await torcer(d);
     case "chatEnviar": return await chatEnviar(d);
     case "chatApagar": return await chatApagar(d);
     case "chatBloquear": return await chatBloquear(d);

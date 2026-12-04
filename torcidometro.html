@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Torcidômetro · Telão Supercopa</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,700;0,800;1,800&family=Barlow:wght@600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:#050f36;color:#fff;font-family:Barlow,sans-serif;overflow:hidden;cursor:none}
+.bg{position:fixed;inset:0;background:radial-gradient(70vw 60vh at 50% 0%,#2f6bff55,transparent),linear-gradient(160deg,#0b2a8f,#050f36)}
+.bg::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgba(255,255,255,.035) 0 1.2vw,transparent 1.2vw 2.6vw)}
+main{position:relative;height:100%;display:flex;flex-direction:column;justify-content:center;padding:4vh 5vw;gap:4vh}
+.tt{display:flex;align-items:center;justify-content:center;gap:2vw}
+.tt h1{font:italic 800 9vh/1 "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.02em}
+.tt h1 b{color:#f4c542}
+.live{display:flex;align-items:center;gap:.8vw;font:700 2.4vh Barlow;letter-spacing:.3em;color:#ff8a8a;text-transform:uppercase}
+.live:before{content:"";width:1.6vh;height:1.6vh;border-radius:50%;background:#ff4d4d;animation:p 1s infinite}
+@keyframes p{50%{opacity:.2}}
+.times{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:3vw}
+.t{display:flex;align-items:center;gap:2vw}.t.b{flex-direction:row-reverse;text-align:right}
+.t img{width:16vh;height:16vh;object-fit:contain;background:#fff;border-radius:50%;padding:1.2vh;box-shadow:0 1vh 3vh rgba(0,0,0,.4)}
+.t .n{font:800 6.5vh/1 "Barlow Condensed",sans-serif;text-transform:uppercase}
+.t .pc{font:800 13vh/1 "Barlow Condensed",sans-serif;color:#f4c542}.t.b .pc{color:#ff8a3d}
+.vs{font:italic 800 6vh "Barlow Condensed";opacity:.6}
+.bar{position:relative;height:9vh;border-radius:99vh;background:#ff8a3d;overflow:hidden;box-shadow:inset 0 .6vh 1.4vh rgba(0,0,0,.25)}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#f4c542,#ffd96a);border-radius:99vh;transition:width .9s cubic-bezier(.3,1.3,.5,1)}
+.bar i::after{content:"";position:absolute;right:-1vh;top:-25%;bottom:-25%;width:2vh;background:#fff;border-radius:1vh;box-shadow:0 0 3vh #fff}
+.cta{display:flex;justify-content:space-between;align-items:center;font:700 2.8vh Barlow;opacity:.9}
+.cta b{color:#f4c542;font-size:3.4vh}
+.off{position:fixed;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;gap:2vh;text-align:center}
+.off h2{font:italic 800 8vh "Barlow Condensed";text-transform:uppercase}.off p{font-size:3vh;opacity:.8}
+body.sem main{display:none}body.sem .off{display:flex}
+.pulso{animation:pl .5s}@keyframes pl{50%{transform:scale(1.08)}}
+</style></head><body>
+<div class="bg"></div>
+<main>
+  <div class="tt"><h1>Torcidô<b>metro</b></h1><span class="live">Ao vivo</span></div>
+  <div class="times">
+    <div class="t a"><img id="ea" alt=""><div><div class="n" id="na">—</div><div class="pc" id="pa">50%</div></div></div>
+    <div class="vs">×</div>
+    <div class="t b"><img id="eb" alt=""><div><div class="n" id="nb">—</div><div class="pc" id="pb">50%</div></div></div>
+  </div>
+  <div class="bar"><i id="br" style="width:50%"></i></div>
+  <div class="cta"><span>Abra o app da Supercopa e toque em <b>TORCER</b> pelo seu time!</span><span id="tot">0 toques</span></div>
+</main>
+<div class="off"><h2>Torcidômetro</h2><p>Aparece aqui assim que o próximo jogo começar.</p></div>
+<script>
+var API='https://hngwasixgyvnvfanpuax.supabase.co/functions/v1/api',SITE='https://www.supercopaafc.com.br/',ESC={},demo=/[?&]demo=1/.test(location.search),D={a:412,b:368};
+fetch(API+'?action=timesPublicos').then(function(r){return r.json()}).then(function(j){(j.times||[]).forEach(function(t){if(t.escudo)ESC[String(t.nome).toLowerCase().trim()]=/^http/.test(t.escudo)?t.escudo:SITE+t.escudo})}).catch(function(){});
+var ESL={'equipe uvi':'equipe-uvi','es vôlei':'es-volei','união vôlei':'uniao-volei','ctva voleibol':'ctva-voleibol','super vôlei':'super-volei','ct das montanhas':'ct-das-montanhas','rpb volei':'rpb-volei','supra vôlei':'supra-volei','alpha vôlei':'alpha-volei','ms vôlei':'ms-volei','tiger volley':'tiger-volley','ctv aravôlei':'ctv-aravolei'};
+function esc(n){var k=String(n||'').toLowerCase().trim();return ESC[k]||(ESL[k]?SITE+'novo/escudos/'+ESL[k]+'.png':'')}
+var ant={a:0,b:0};
+function mostra(j){
+  if(!j){document.body.classList.add('sem');return}document.body.classList.remove('sem');
+  var a=j.casa||0,b=j.visitante||0,t=a+b,pa=t?Math.round(a/t*100):50;
+  document.getElementById('na').textContent=j.jogo.casa;document.getElementById('nb').textContent=j.jogo.visitante;
+  var ea=document.getElementById('ea'),eb=document.getElementById('eb');if(ea.dataset.n!==j.jogo.casa){ea.src=esc(j.jogo.casa);ea.dataset.n=j.jogo.casa}if(eb.dataset.n!==j.jogo.visitante){eb.src=esc(j.jogo.visitante);eb.dataset.n=j.jogo.visitante}
+  document.getElementById('pa').textContent=pa+'%';document.getElementById('pb').textContent=(100-pa)+'%';document.getElementById('br').style.width=pa+'%';
+  document.getElementById('tot').textContent=t.toLocaleString('pt-BR')+' toques';
+  if(a>ant.a){var x=document.getElementById('pa');x.classList.remove('pulso');void x.offsetWidth;x.classList.add('pulso')}
+  if(b>ant.b){var y=document.getElementById('pb');y.classList.remove('pulso');void y.offsetWidth;y.classList.add('pulso')}
+  ant={a:a,b:b};
+}
+function tick(){
+  if(demo){D.a+=Math.round(Math.random()*14);D.b+=Math.round(Math.random()*13);return mostra({jogo:{casa:'Equipe UVI',visitante:'ES Vôlei'},casa:D.a,visitante:D.b})}
+  fetch(API+'?action=torcida&t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){mostra(j&&j.ok&&j.jogo&&j.jogo.status==='ao_vivo'?j:null)}).catch(function(){});
+}
+tick();setInterval(tick,2000);
+</script>
+</body></html>
