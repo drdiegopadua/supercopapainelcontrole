@@ -1735,11 +1735,12 @@ async function chatListar(d: Any) {
 // ════════ Torcidômetro ════════
 // jogo ao vivo na quadra principal (ou o informado); devolve as duas torcidas
 async function jogoTorcida(id?: string) {
-  let q = sb.from("jogos").select("id,modalidade,casa,visitante,status,quadra").eq("modalidade", "volei");
-  q = id ? q.eq("id", id) : q.eq("status", "ao_vivo");
-  const { data } = await q;
-  const l = (data || []) as Any[];
-  return l.find((j) => /principal|eurico/i.test(j.quadra || "")) || l[0] || null;
+  // usa o mesmo montador da tabela: no mata-mata os nomes dos times vêm dos vencedores (V:Q1 etc.)
+  const T: Any = await montarTorneio("volei");
+  const todos = ((T && T.jogos) || []) as Any[];
+  const l = id ? todos.filter((j) => j.id === id) : todos.filter((j) => j.status === "ao_vivo");
+  const j: Any = l.find((x) => /principal|eurico/i.test(x.quadra || "")) || l[0] || null;
+  return j && j.casa && j.visitante ? j : null;
 }
 async function torcidaPlacar(d: Any) {
   const j: Any = await jogoTorcida(d.jogo ? String(d.jogo) : undefined);
